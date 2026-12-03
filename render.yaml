@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: aurelia-botanicals-store
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MERCHANT_UPI_ID
+        value: "vaishnavivikaspatil@ybl"
+      - key: MERCHANT_NAME
+        value: "VAISHNAVI VIKAS PATIL"
