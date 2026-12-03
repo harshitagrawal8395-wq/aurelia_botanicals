@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="g1" cx="15%" cy="18%" r="45%">
+      <stop offset="0%" stop-color="#f9a8d4" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#fdf8f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="85%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#fdf8f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g3" cx="55%" cy="85%" r="50%">
+      <stop offset="0%" stop-color="#fbcfe8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#fdf8f6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1440" height="900" fill="#fdf8f6"/>
+  <rect width="1440" height="900" fill="url(#g1)"/>
+  <rect width="1440" height="900" fill="url(#g2)"/>
+  <rect width="1440" height="900" fill="url(#g3)"/>
+  <g stroke="#d4af37" stroke-width="1.2" fill="none" opacity="0.24">
+    <circle cx="1220" cy="150" r="190"/>
+    <circle cx="1220" cy="150" r="155" stroke-dasharray="6 6"/>
+    <circle cx="190" cy="720" r="220"/>
+    <path d="M90 140 Q 220 70 320 190 T 520 150"/>
+    <path d="M980 760 Q 1120 670 1240 780 T 1410 730"/>
+  </g>
+  <g fill="#6b1d45" opacity="0.06">
+    <ellipse cx="140" cy="210" rx="46" ry="18" transform="rotate(-28 140 210)"/>
+    <ellipse cx="185" cy="185" rx="38" ry="14" transform="rotate(-12 185 185)"/>
+    <ellipse cx="1290" cy="640" rx="52" ry="20" transform="rotate(24 1290 640)"/>
+    <ellipse cx="1245" cy="675" rx="40" ry="15" transform="rotate(38 1245 675)"/>
+  </g>
+</svg>
