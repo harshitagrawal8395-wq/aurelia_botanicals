@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+{% block title %}Shop | Aurelia Botanicals{% endblock %}
+
+{% block content %}
+<div id="tab-shop" class="tab-panel active">
+  <section class="hero-banner">
+    <div class="hero-text">
+      <span class="pill-tag">WELCOME, {{ user_name | upper }}</span>
+      <h1>Botanical Skincare &amp; Clean Cosmetics</h1>
+      <p>Click <strong>Pay ₹1+ via UPI</strong> on any product to open the instant UPI QR checkout modal—no external API keys required.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="openUpiCheckout('24K Botanical Glow Serum', 1)">Pay ₹1.00 via UPI QR</button>
+        <button class="btn-secondary" onclick="activateTab('about')">Contact &amp; About Us</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="{{ url_for('static', filename='images/hero_editorial.svg') }}" alt="Aurelia Botanicals Collection">
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Featured Cosmetics Collection</h2>
+    <p>Min UPI Pay: <strong>₹1.00</strong> • Scan the QR code or click <strong>Open UPI App</strong> in the checkout popup.</p>
+  </div>
+
+  <div class="product-grid">
+    {% for p in products %}
+    <article class="product-card">
+      <span class="product-badge">{{ p.badge }}</span>
+      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="product-body">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="price-row">
+          <div>
+            <span class="price-now">₹{{ "%.0f"|format(p.price) }}</span>
+            <span class="price-old">₹{{ "%.0f"|format(p.original_price) }}</span>
+          </div>
+          <button class="btn-buy" onclick="openUpiCheckout('{{ p.name }}', {{ p.price }})">Pay ₹{{ "%.0f"|format(p.price) }}</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="tab-skincare" class="tab-panel">
+  <div class="section-head">
+    <h2>Skincare Essentials</h2>
+    <p>Targeted serums, barrier creams, and botanical mists.</p>
+  </div>
+  <div class="product-grid">
+    {% for p in products if p.category == 'Skincare' or p.category == 'Wellness' %}
+    <article class="product-card">
+      <span class="product-badge">{{ p.badge }}</span>
+      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="product-body">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="price-row">
+          <span class="price-now">₹{{ "%.0f"|format(p.price) }}</span>
+          <button class="btn-buy" onclick="openUpiCheckout('{{ p.name }}', {{ p.price }})">Pay ₹{{ "%.0f"|format(p.price) }}</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="tab-makeup" class="tab-panel">
+  <div class="section-head">
+    <h2>Clean Makeup Studio</h2>
+    <p>Breathable tints and nourishing pigments.</p>
+  </div>
+  <div class="product-grid">
+    {% for p in products if p.category == 'Makeup' %}
+    <article class="product-card">
+      <span class="product-badge">{{ p.badge }}</span>
+      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="product-body">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="price-row">
+          <span class="price-now">₹{{ "%.0f"|format(p.price) }}</span>
+          <button class="btn-buy" onclick="openUpiCheckout('{{ p.name }}', {{ p.price }})">Pay ₹{{ "%.0f"|format(p.price) }}</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="tab-offers" class="tab-panel">
+  <div class="custom-pay-box">
+    <span class="pill-tag">UPI QR CHECKOUT • MIN ₹1</span>
+    <h2>Custom Amount UPI Payment</h2>
+    <p>Enter any amount starting from <strong>₹1.00</strong> to open the QR payment popup.</p>
+    <div class="custom-pay-form">
+      <label for="customItem">Order / Item Note</label>
+      <input type="text" id="customItem" value="Aurelia ₹1 Beauty Trial Pack">
+      <label for="customAmount">Amount in INR (Minimum ₹1)</label>
+      <input type="number" id="customAmount" value="1" min="1" step="1">
+      <button class="btn-primary full-width" onclick="triggerCustomUpi()">Open UPI QR Window →</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-orders" class="tab-panel">
+  <div class="section-head">
+    <h2>Your Order History</h2>
+    <p>Every verified UPI payment is saved in Excel and downloadable anytime via <strong>Excel Data</strong>.</p>
+  </div>
+  {% if orders %}
+  <div class="table-wrap">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Product</th>
+          <th>Amount</th>
+          <th>Merchant UPI</th>
+          <th>UTR Reference</th>
+          <th>Status</th>
+          <th>Date &amp; Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><strong>{{ o.order_id }}</strong></td>
+          <td>{{ o.product }}</td>
+          <td>₹{{ "%.2f"|format(o.amount) }}</td>
+          <td><code>{{ o.upi_id }}</code></td>
+          <td><code>{{ o.utr }}</code></td>
+          <td><span class="status-paid">{{ o.status }}</span></td>
+          <td>{{ o.timestamp }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No orders yet! Open the UPI QR modal and test a <strong>₹1.00</strong> payment.</p>
+    <button class="btn-primary" onclick="openUpiCheckout('24K Botanical Glow Serum', 1)">Pay ₹1.00 via UPI</button>
+  </div>
+  {% endif %}
+</div>
+
+<div id="tab-about" class="tab-panel">
+  <div class="about-grid">
+    <div class="about-card">
+      <span class="pill-tag">OUR STORY</span>
+      <h2>About Aurelia Botanicals</h2>
+      <p>Founded in 2026, Aurelia Botanicals blends cold-pressed botanicals with clean cosmetics. 100% cruelty-free and crafted for everyday wear.</p>
+      <ul class="about-list">
+        <li>🌿 Sustainably harvested plant extracts</li>
+        <li>🧪 Dermatologist-tested for sensitive skin</li>
+        <li>📊 All signups &amp; payments synced to Excel</li>
+      </ul>
+    </div>
+
+    <div class="about-card contact-card">
+      <span class="pill-tag">DIRECT EMAIL NAVIGATION</span>
+      <h2>Get in Touch With Us</h2>
+      <p>Click any email address below to open your email app directly, or compose a message:</p>
+
+      <div class="email-links">
+        <a class="email-pill" href="mailto:care@aureliabotanicals.in?subject=Customer%20Care%20Inquiry">
+          ✉️ <strong>Customer Care:</strong> care@aureliabotanicals.in
+        </a>
+        <a class="email-pill" href="mailto:orders@aureliabotanicals.in?subject=Order%20Support%20-%20{{ user_email }}">
+          📦 <strong>Order Support:</strong> orders@aureliabotanicals.in
+        </a>
+        <a class="email-pill" href="mailto:partnerships@aureliabotanicals.in?subject=Brand%20Collaboration">
+          🤝 <strong>Collaborations:</strong> partnerships@aureliabotanicals.in
+        </a>
+      </div>
+
+      <div class="quick-mail-composer">
+        <label for="mailSubject">Quick Email Subject</label>
+        <input type="text" id="mailSubject" placeholder="e.g. Skincare routine recommendation">
+        <label for="mailBody">Message</label>
+        <textarea id="mailBody" rows="3" placeholder="Write your message here..."></textarea>
+        <button type="button" class="btn-primary full-width" onclick="launchEmailClient()">Open in Email App ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPI QR CHECKOUT MODAL (No Razorpay API Key Needed) -->
+<div id="upiModal" class="modal-backdrop" style="display:none;">
+  <div class="upi-modal-box">
+    <button class="modal-close" onclick="closeUpiModal()">✕</button>
+
+    <div class="upi-modal-header">
+      <span class="upi-eyebrow">UPI QR CHECKOUT // MIN ₹1.00</span>
+      <h3 id="upiModalTitle">PAY ₹1.00 VIA UPI</h3>
+    </div>
+
+    <div class="upi-merchant-bar">
+      <label for="merchantUpiInput">MERCHANT UPI ID</label>
+      <div class="upi-merchant-row">
+        <input type="text" id="merchantUpiInput" value="{{ default_upi }}" placeholder="yourname@upi">
+        <button type="button" class="btn-mini-outline" onclick="refreshUpiQr()">UPDATE QR</button>
+      </div>
+    </div>
+
+    <div class="upi-two-col">
+      <div class="upi-qr-pane">
+        <div id="qrSvgBox" class="qr-svg-frame"></div>
+        <div id="qrRefCaption" class="qr-ref-caption">REF: TXN...</div>
+      </div>
+
+      <div class="upi-details-pane">
+        <div class="upi-meta-row">
+          <span class="upi-meta-label">PAYEE</span>
+          <strong id="metaPayee">{{ default_merchant_name }}</strong>
+        </div>
+        <div class="upi-meta-row">
+          <span class="upi-meta-label">UPI ID</span>
+          <strong id="metaUpiId">{{ default_upi }}</strong>
+        </div>
+        <div class="upi-meta-row">
+          <span class="upi-meta-label">ORDER</span>
+          <strong id="metaOrder">24K Botanical Glow Serum</strong>
+        </div>
+        <div class="upi-meta-row">
+          <span class="upi-meta-label">AMOUNT</span>
+          <strong id="metaAmount" class="upi-amount-highlight">₹1.00</strong>
+        </div>
+
+        <div class="upi-action-stack">
+          <a id="openUpiAppLink" href="#" class="btn-upi-dark">OPEN UPI APP &amp; PAY ₹1.00</a>
+          <button type="button" class="btn-upi-light" onclick="copyUpiIntentLink()">COPY UPI LINK</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="upi-utr-section">
+      <div class="utr-top-label">
+        <label for="utrInput">Enter 12-digit UPI UTR Reference to record:</label>
+        <button type="button" class="btn-fill-sample" onclick="fillSampleUtr()">FILL_SAMPLE_UTR</button>
+      </div>
+      <div class="utr-verify-row">
+        <input type="text" id="utrInput" placeholder="e.g. 433812345678" maxlength="24">
+        <button type="button" id="verifyUtrBtn" class="btn-verify-blue" onclick="verifyAndSaveOrder()">VERIFY</button>
+      </div>
+      <p id="upiModalStatus" class="pay-status"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+function activateTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+  });
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});
+
+function launchEmailClient() {
+  const subject = encodeURIComponent(document.getElementById('mailSubject').value || 'Inquiry from Aurelia Store');
+  const body = encodeURIComponent(document.getElementById('mailBody').value || 'Hello Aurelia Botanicals Team,');
+  window.location.href = `mailto:care@aureliabotanicals.in?subject=${subject}&body=${body}`;
+}
+
+let activeProduct = '24K Botanical Glow Serum';
+let activeAmount = 1.0;
+let activeUpiLink = '';
+
+async function openUpiCheckout(productName, amount) {
+  const safeAmt = Math.max(1.0, parseFloat(amount) || 1.0);
+  activeProduct = productName;
+  activeAmount = safeAmt;
+
+  document.getElementById('upiModalTitle').textContent = `PAY ₹${safeAmt.toFixed(2)} VIA UPI`;
+  document.getElementById('metaOrder').textContent = productName;
+  document.getElementById('metaAmount').textContent = `₹${safeAmt.toFixed(2)}`;
+  document.getElementById('openUpiAppLink').textContent = `OPEN UPI APP & PAY ₹${safeAmt.toFixed(2)}`;
+  document.getElementById('utrInput').value = '';
+  document.getElementById('upiModalStatus').textContent = '';
+  document.getElementById('upiModal').style.display = 'flex';
+
+  await refreshUpiQr();
+}
+
+function triggerCustomUpi() {
+  const name = document.getElementById('customItem').value || 'Custom Beauty Order';
+  const amt = parseFloat(document.getElementById('customAmount').value);
+  if (isNaN(amt) || amt < 1) {
+    alert('Minimum payment amount is ₹1.00');
+    return;
+  }
+  openUpiCheckout(name, amt);
+}
+
+function closeUpiModal() {
+  document.getElementById('upiModal').style.display = 'none';
+}
+
+async function refreshUpiQr() {
+  const upiId = (document.getElementById('merchantUpiInput').value || '').trim() || 'aurelia@okaxis';
+  document.getElementById('metaUpiId').textContent = upiId;
+  document.getElementById('qrSvgBox').innerHTML = '<span style="font-size:0.8rem;color:#6b7280;">Generating QR...</span>';
+
+  const res = await fetch('/api/generate-upi-qr', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      upi_id: upiId,
+      product_name: activeProduct,
+      amount: activeAmount
+    })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    document.getElementById('qrSvgBox').innerHTML = data.qr_svg;
+    document.getElementById('qrRefCaption').textContent = `REF: ${data.ref_code}`;
+    document.getElementById('metaPayee').textContent = data.payee;
+    activeUpiLink = data.upi_link;
+    document.getElementById('openUpiAppLink').href = data.upi_link;
+  } else {
+    document.getElementById('upiModalStatus').style.color = '#b91c1c';
+    document.getElementById('upiModalStatus').textContent = data.error || 'Could not generate QR';
+  }
+}
+
+function copyUpiIntentLink() {
+  if (!activeUpiLink) return;
+  navigator.clipboard.writeText(activeUpiLink).then(() => {
+    const el = document.getElementById('upiModalStatus');
+    el.style.color = '#1d4ed8';
+    el.textContent = '✓ UPI payment link copied to clipboard!';
+  });
+}
+
+function fillSampleUtr() {
+  const randomUtr = String(Math.floor(100000000000 + Math.random() * 900000000000));
+  document.getElementById('utrInput').value = randomUtr;
+}
+
+async function verifyAndSaveOrder() {
+  const utrVal = document.getElementById('utrInput').value.trim();
+  const upiId = (document.getElementById('merchantUpiInput').value || '').trim() || 'aurelia@okaxis';
+  const statusEl = document.getElementById('upiModalStatus');
+  const btn = document.getElementById('verifyUtrBtn');
+
+  if (activeAmount < 1) {
+    statusEl.style.color = '#b91c1c';
+    statusEl.textContent = 'Minimum payment is ₹1.00';
+    return;
+  }
+
+  btn.disabled = true;
+  statusEl.style.color = '#1d4ed8';
+  statusEl.textContent = 'Verifying and saving to Excel...';
+
+  const res = await fetch('/api/verify-upi-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      product_name: activeProduct,
+      amount: activeAmount,
+      upi_id: upiId,
+      utr_ref: utrVal
+    })
+  });
+  const data = await res.json();
+  if (data.success) {
+    statusEl.style.color = '#15803d';
+    statusEl.textContent = '✓ ' + data.message;
+    setTimeout(() => window.location.reload(), 1000);
+  } else {
+    statusEl.style.color = '#b91c1c';
+    statusEl.textContent = data.message || 'Verification failed';
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}
