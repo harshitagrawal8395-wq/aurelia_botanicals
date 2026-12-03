@@ -7,27 +7,38 @@
     <div class="hero-text">
       <span class="pill-tag">WELCOME, {{ user_name | upper }}</span>
       <h1>Botanical Skincare &amp; Clean Cosmetics</h1>
-      <p>Click <strong>Pay ₹1+ via UPI</strong> on any product to open the instant UPI QR checkout modal—no external API keys required.</p>
+      <p>Click <strong>Pay</strong> on any item to open the UPI QR checkout window (Min ₹1.00), scan your merchant QR, verify UTR, and record orders in Excel.</p>
       <div class="hero-cta">
         <button class="btn-primary" onclick="openUpiCheckout('24K Botanical Glow Serum', 1)">Pay ₹1.00 via UPI QR</button>
-        <button class="btn-secondary" onclick="activateTab('about')">Contact &amp; About Us</button>
+        <button class="btn-secondary" onclick="activateTab('about')">About &amp; Contact Email</button>
       </div>
     </div>
-    <div class="hero-visual">
-      <img src="{{ url_for('static', filename='images/hero_editorial.svg') }}" alt="Aurelia Botanicals Collection">
+    <div class="hero-visual-panel">
+      <div class="editorial-frame">
+        <span class="frame-tag">BOTANICAL EDIT • 2026</span>
+        <h3>Pure Plant Actives</h3>
+        <p>Cold-pressed rosehip, ceramides &amp; rose hydrosols crafted for everyday radiance.</p>
+        <div class="frame-stats">
+          <div><strong>₹1.00</strong><span>Min UPI Pay</span></div>
+          <div><strong>100%</strong><span>Cruelty-Free</span></div>
+          <div><strong>.XLSX</strong><span>Order Ledger</span></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <div class="section-head">
     <h2>Featured Cosmetics Collection</h2>
-    <p>Min UPI Pay: <strong>₹1.00</strong> • Scan the QR code or click <strong>Open UPI App</strong> in the checkout popup.</p>
+    <p>Min UPI Pay: <strong>₹1.00</strong> • Click <strong>Pay</strong> on any item to open the checkout QR window.</p>
   </div>
 
   <div class="product-grid">
     {% for p in products %}
     <article class="product-card">
-      <span class="product-badge">{{ p.badge }}</span>
-      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="card-art-header" style="background: {{ p.accent }};">
+        <span class="product-badge">{{ p.badge }}</span>
+        <span class="art-monogram">✦</span>
+      </div>
       <div class="product-body">
         <span class="product-cat">{{ p.category }}</span>
         <h3>{{ p.name }}</h3>
@@ -53,8 +64,10 @@
   <div class="product-grid">
     {% for p in products if p.category == 'Skincare' or p.category == 'Wellness' %}
     <article class="product-card">
-      <span class="product-badge">{{ p.badge }}</span>
-      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="card-art-header" style="background: {{ p.accent }};">
+        <span class="product-badge">{{ p.badge }}</span>
+        <span class="art-monogram">✦</span>
+      </div>
       <div class="product-body">
         <span class="product-cat">{{ p.category }}</span>
         <h3>{{ p.name }}</h3>
@@ -77,8 +90,10 @@
   <div class="product-grid">
     {% for p in products if p.category == 'Makeup' %}
     <article class="product-card">
-      <span class="product-badge">{{ p.badge }}</span>
-      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="card-art-header" style="background: {{ p.accent }};">
+        <span class="product-badge">{{ p.badge }}</span>
+        <span class="art-monogram">✦</span>
+      </div>
       <div class="product-body">
         <span class="product-cat">{{ p.category }}</span>
         <h3>{{ p.name }}</h3>
@@ -97,7 +112,7 @@
   <div class="custom-pay-box">
     <span class="pill-tag">UPI QR CHECKOUT • MIN ₹1</span>
     <h2>Custom Amount UPI Payment</h2>
-    <p>Enter any amount starting from <strong>₹1.00</strong> to open the QR payment popup.</p>
+    <p>Enter any amount starting from <strong>₹1.00</strong> to open the QR payment window.</p>
     <div class="custom-pay-form">
       <label for="customItem">Order / Item Note</label>
       <input type="text" id="customItem" value="Aurelia ₹1 Beauty Trial Pack">
@@ -191,7 +206,7 @@
   </div>
 </div>
 
-<!-- UPI QR CHECKOUT MODAL (No Razorpay API Key Needed) -->
+<!-- SINGLE SHARED UPI QR CHECKOUT MODAL -->
 <div id="upiModal" class="modal-backdrop" style="display:none;">
   <div class="upi-modal-box">
     <button class="modal-close" onclick="closeUpiModal()">✕</button>
@@ -211,7 +226,11 @@
 
     <div class="upi-two-col">
       <div class="upi-qr-pane">
-        <div id="qrSvgBox" class="qr-svg-frame"></div>
+        <!-- Displays the single QR file placed in static/images/ -->
+        <img id="fixedQrImg" src="{{ fixed_qr_url }}" alt="Merchant Payment QR" class="fixed-qr-img" onerror="this.style.display='none'; document.getElementById('qrMissingNote').style.display='block';">
+        <div id="qrMissingNote" class="qr-missing-note" style="display:none;">
+          Place your QR file at <code>static/images/payment_qr.jpg</code> (or update <code>FIXED_QR_IMAGE_URL</code> in <code>app.py</code>).
+        </div>
         <div id="qrRefCaption" class="qr-ref-caption">REF: TXN...</div>
       </div>
 
@@ -289,8 +308,13 @@ async function openUpiCheckout(productName, amount) {
   document.getElementById('openUpiAppLink').textContent = `OPEN UPI APP & PAY ₹${safeAmt.toFixed(2)}`;
   document.getElementById('utrInput').value = '';
   document.getElementById('upiModalStatus').textContent = '';
-  document.getElementById('upiModal').style.display = 'flex';
 
+  const imgEl = document.getElementById('fixedQrImg');
+  document.getElementById('qrMissingNote').style.display = 'none';
+  imgEl.style.display = 'block';
+  imgEl.src = '{{ fixed_qr_url }}';
+
+  document.getElementById('upiModal').style.display = 'flex';
   await refreshUpiQr();
 }
 
@@ -309,9 +333,8 @@ function closeUpiModal() {
 }
 
 async function refreshUpiQr() {
-  const upiId = (document.getElementById('merchantUpiInput').value || '').trim() || 'aurelia@okaxis';
+  const upiId = (document.getElementById('merchantUpiInput').value || '').trim() || '{{ default_upi }}';
   document.getElementById('metaUpiId').textContent = upiId;
-  document.getElementById('qrSvgBox').innerHTML = '<span style="font-size:0.8rem;color:#6b7280;">Generating QR...</span>';
 
   const res = await fetch('/api/generate-upi-qr', {
     method: 'POST',
@@ -324,14 +347,12 @@ async function refreshUpiQr() {
   });
   const data = await res.json();
   if (res.ok) {
-    document.getElementById('qrSvgBox').innerHTML = data.qr_svg;
+    const imgEl = document.getElementById('fixedQrImg');
+    imgEl.src = data.qr_image_url || '{{ fixed_qr_url }}';
     document.getElementById('qrRefCaption').textContent = `REF: ${data.ref_code}`;
     document.getElementById('metaPayee').textContent = data.payee;
     activeUpiLink = data.upi_link;
     document.getElementById('openUpiAppLink').href = data.upi_link;
-  } else {
-    document.getElementById('upiModalStatus').style.color = '#b91c1c';
-    document.getElementById('upiModalStatus').textContent = data.error || 'Could not generate QR';
   }
 }
 
@@ -345,13 +366,12 @@ function copyUpiIntentLink() {
 }
 
 function fillSampleUtr() {
-  const randomUtr = String(Math.floor(100000000000 + Math.random() * 900000000000));
-  document.getElementById('utrInput').value = randomUtr;
+  document.getElementById('utrInput').value = String(Math.floor(100000000000 + Math.random() * 900000000000));
 }
 
 async function verifyAndSaveOrder() {
   const utrVal = document.getElementById('utrInput').value.trim();
-  const upiId = (document.getElementById('merchantUpiInput').value || '').trim() || 'aurelia@okaxis';
+  const upiId = (document.getElementById('merchantUpiInput').value || '').trim() || '{{ default_upi }}';
   const statusEl = document.getElementById('upiModalStatus');
   const btn = document.getElementById('verifyUtrBtn');
 

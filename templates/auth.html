@@ -4,32 +4,43 @@
 {% block content %}
 <section class="auth-wrapper">
   <div class="auth-showcase">
-    <span class="pill-tag">CLEAN LUXURY COSMETICS</span>
-    <h1>Glow Naturally.<br>Start with a ₹1 Trial.</h1>
-    <p>Create your free member account to unlock our botanical skincare &amp; makeup collection, exclusive ₹1 launch minis, and instant checkout.</p>
-    <div class="showcase-cards">
-      <div class="mini-card">
-        <img src="{{ url_for('static', filename='images/serum.svg') }}" alt="24K Glow Serum">
-        <span>24K Glow Serum • ₹1</span>
+    <span class="pill-tag">✦ CLEAN LUXURY COSMETICS</span>
+    <h1>Glow Naturally.<br>Pay via <span class="gold-text">UPI QR from ₹1</span>.</h1>
+    <p>Create your free member account to enter the storefront, explore clean botanical skincare &amp; makeup, and pay via UPI QR starting at ₹1.00 with automatic Excel tracking.</p>
+
+    <div class="feature-pills">
+      <span class="f-pill">📱 Merchant QR Checkout</span>
+      <span class="f-pill">📊 Excel Auto-Sync</span>
+      <span class="f-pill">💳 Min ₹1.00 Pay</span>
+    </div>
+
+    <div class="showcase-highlights">
+      <div class="highlight-tile">
+        <strong>24K Glow Serum</strong>
+        <span>Trial Offer • ₹1</span>
       </div>
-      <div class="mini-card">
-        <img src="{{ url_for('static', filename='images/velvet_tint.svg') }}" alt="Velvet Lip Tint">
-        <span>Velvet Lip Tint • ₹5</span>
+      <div class="highlight-tile">
+        <strong>Velvet Lip Tint</strong>
+        <span>Special • ₹5</span>
+      </div>
+      <div class="highlight-tile">
+        <strong>Ceramide Cream</strong>
+        <span>Mini Sample • ₹10</span>
       </div>
     </div>
   </div>
 
   <div class="auth-card">
+    <span class="card-sparkle">✦ MEMBER ACCESS</span>
     <div class="auth-switch">
       <button type="button" id="btnShowSignup" class="switch-btn {% if mode != 'login' %}active{% endif %}" onclick="switchAuth('signup')">Sign Up</button>
       <button type="button" id="btnShowLogin" class="switch-btn {% if mode == 'login' %}active{% endif %}" onclick="switchAuth('login')">Log In</button>
     </div>
 
-    <!-- SIGN UP FORM -->
     <form id="signupForm" method="POST" action="{{ url_for('auth') }}" style="display: {% if mode != 'login' %}block{% else %}none{% endif %};">
       <input type="hidden" name="action" value="signup">
       <h2>Create Your Account</h2>
-      <p class="subtext">New member? Sign up below—your details are automatically saved to our Excel registry.</p>
+      <p class="subtext">New here? Sign up first—your details are saved directly to our Excel sheet.</p>
 
       <label>Full Name</label>
       <input type="text" name="name" placeholder="e.g. Ananya Sharma" required>
@@ -41,13 +52,12 @@
       <input type="tel" name="phone" placeholder="+91 98765 43210" required>
 
       <label>Create Password</label>
-      <input type="password" name="password" placeholder="Minimum 6 characters" minlength="4" required>
+      <input type="password" name="password" placeholder="Minimum 4 characters" minlength="4" required>
 
       <button type="submit" class="btn-primary full-width">Sign Up &amp; Enter Store →</button>
       <p class="switch-hint">Already registered? <a href="#" onclick="switchAuth('login'); return false;">Log in here</a></p>
     </form>
 
-    <!-- LOG IN FORM -->
     <form id="loginForm" method="POST" action="{{ url_for('auth') }}" style="display: {% if mode == 'login' %}block{% else %}none{% endif %};">
       <input type="hidden" name="action" value="login">
       <h2>Welcome Back</h2>
@@ -67,21 +77,10 @@
 
 <script>
 function switchAuth(target) {
-  const signupForm = document.getElementById('signupForm');
-  const loginForm = document.getElementById('loginForm');
-  const btnSignup = document.getElementById('btnShowSignup');
-  const btnLogin = document.getElementById('btnShowLogin');
-  if (target === 'signup') {
-    signupForm.style.display = 'block';
-    loginForm.style.display = 'none';
-    btnSignup.classList.add('active');
-    btnLogin.classList.remove('active');
-  } else {
-    signupForm.style.display = 'none';
-    loginForm.style.display = 'block';
-    btnLogin.classList.add('active');
-    btnSignup.classList.remove('active');
-  }
+  document.getElementById('signupForm').style.display = target === 'signup' ? 'block' : 'none';
+  document.getElementById('loginForm').style.display = target === 'login' ? 'block' : 'none';
+  document.getElementById('btnShowSignup').classList.toggle('active', target === 'signup');
+  document.getElementById('btnShowLogin').classList.toggle('active', target === 'login');
 }
 </script>
 {% endblock %}
