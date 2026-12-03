@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block title %}Shop | Aurelia Botanicals{% endblock %}
+
+{% block content %}
+<!-- TAB 1: SHOP COLLECTION -->
+<div id="tab-shop" class="tab-panel active">
+  <section class="hero-banner">
+    <div class="hero-text">
+      <span class="pill-tag">WELCOME, {{ user_name | upper }}</span>
+      <h1>Botanical Skincare &amp; Clean Cosmetics</h1>
+      <p>Experience plant-powered formulas crafted for Indian skin tones. Try our ₹1 starter minis or customize any payment from ₹1 upwards.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="openCheckout('24K Botanical Glow Serum (₹1 Trial)', 1)">Try Serum for ₹1</button>
+        <button class="btn-secondary" onclick="activateTab('about')">Contact &amp; About Us</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="{{ url_for('static', filename='images/serum.svg') }}" alt="Featured Serum">
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Featured Cosmetics Collection</h2>
+    <p>Click <strong>Buy Now</strong> on any item to complete an instant ₹1+ payment.</p>
+  </div>
+
+  <div class="product-grid">
+    {% for p in products %}
+    <article class="product-card">
+      <span class="product-badge">{{ p.badge }}</span>
+      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="product-body">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="price-row">
+          <div>
+            <span class="price-now">₹{{ "%.0f"|format(p.price) }}</span>
+            <span class="price-old">₹{{ "%.0f"|format(p.original_price) }}</span>
+          </div>
+          <button class="btn-buy" onclick="openCheckout('{{ p.name }}', {{ p.price }})">Buy for ₹{{ "%.0f"|format(p.price) }}</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- TAB 2: SKINCARE (Dummy Category Tab) -->
+<div id="tab-skincare" class="tab-panel">
+  <div class="section-head">
+    <h2>Skincare Essentials</h2>
+    <p>Targeted serums, barrier creams, and botanical mists.</p>
+  </div>
+  <div class="product-grid">
+    {% for p in products if p.category == 'Skincare' or p.category == 'Wellness' %}
+    <article class="product-card">
+      <span class="product-badge">{{ p.badge }}</span>
+      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="product-body">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="price-row">
+          <span class="price-now">₹{{ "%.0f"|format(p.price) }}</span>
+          <button class="btn-buy" onclick="openCheckout('{{ p.name }}', {{ p.price }})">Buy Now</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- TAB 3: MAKEUP (Dummy Category Tab) -->
+<div id="tab-makeup" class="tab-panel">
+  <div class="section-head">
+    <h2>Clean Makeup Studio</h2>
+    <p>Breathable tints and nourishing pigments.</p>
+  </div>
+  <div class="product-grid">
+    {% for p in products if p.category == 'Makeup' %}
+    <article class="product-card">
+      <span class="product-badge">{{ p.badge }}</span>
+      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <div class="product-body">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3>{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="price-row">
+          <span class="price-now">₹{{ "%.0f"|format(p.price) }}</span>
+          <button class="btn-buy" onclick="openCheckout('{{ p.name }}', {{ p.price }})">Buy Now</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- TAB 4: ₹1 TRIAL DEALS & CUSTOM PAYMENT -->
+<div id="tab-offers" class="tab-panel">
+  <div class="custom-pay-box">
+    <span class="pill-tag">INSTANT PAYMENT GATEWAY</span>
+    <h2>₹1 Launch Trial &amp; Custom Payment</h2>
+    <p>Test our live checkout flow with any amount starting from <strong>₹1.00</strong>. Every successful payment is saved directly into our Excel ledger.</p>
+    <div class="custom-pay-form">
+      <label for="customItem">Item / Gift Voucher Note</label>
+      <input type="text" id="customItem" value="Aurelia ₹1 Beauty Trial Pack">
+      <label for="customAmount">Amount (Minimum ₹1)</label>
+      <input type="number" id="customAmount" value="1" min="1" step="1">
+      <button class="btn-primary" onclick="triggerCustomPay()">Proceed to Pay ₹1+ →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: MY ORDERS -->
+<div id="tab-orders" class="tab-panel">
+  <div class="section-head">
+    <h2>Your Order History</h2>
+    <p>All signups and orders are also downloadable anytime via the <strong>Excel Data</strong> button above.</p>
+  </div>
+  {% if orders %}
+  <div class="table-wrap">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Product</th>
+          <th>Amount</th>
+          <th>Payment Mode</th>
+          <th>Reference</th>
+          <th>Status</th>
+          <th>Date &amp; Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><strong>{{ o.order_id }}</strong></td>
+          <td>{{ o.product }}</td>
+          <td>₹{{ "%.2f"|format(o.amount) }}</td>
+          <td>{{ o.mode }}</td>
+          <td><code>{{ o.ref }}</code></td>
+          <td><span class="status-paid">{{ o.status }}</span></td>
+          <td>{{ o.timestamp }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No orders yet! Try purchasing our <strong>24K Botanical Glow Serum for ₹1</strong>.</p>
+    <button class="btn-primary" onclick="openCheckout('24K Botanical Glow Serum', 1)">Buy Now for ₹1</button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- TAB 6: ABOUT & NAVIGATIONAL EMAIL -->
+<div id="tab-about" class="tab-panel">
+  <div class="about-grid">
+    <div class="about-card">
+      <span class="pill-tag">OUR STORY</span>
+      <h2>About Aurelia Botanicals</h2>
+      <p>Founded in 2026, Aurelia Botanicals blends cold-pressed Himalayan botanicals with clinical actives. Every formula is 100% vegan, paraben-free, and cruelty-free.</p>
+      <ul class="about-list">
+        <li>🌿 Sustainably harvested plant extracts</li>
+        <li>🧪 Dermatologist-tested for sensitive skin</li>
+        <li>📦 Zero-plastic refillable glass packaging</li>
+      </ul>
+    </div>
+
+    <div class="about-card contact-card">
+      <span class="pill-tag">DIRECT EMAIL NAVIGATION</span>
+      <h2>Get in Touch With Us</h2>
+      <p>Click any email address below to open your email app directly, or send us a quick message right here:</p>
+
+      <div class="email-links">
+        <a class="email-pill" href="mailto:care@aureliabotanicals.in?subject=Customer%20Care%20Inquiry&body=Hello%20Aurelia%20Team%2C%0A%0AI%20would%20like%20to%20enquire%20about...">
+          ✉️ <strong>Customer Care:</strong> care@aureliabotanicals.in
+        </a>
+        <a class="email-pill" href="mailto:orders@aureliabotanicals.in?subject=Order%20Support%20-%20{{ user_email }}">
+          📦 <strong>Order Support:</strong> orders@aureliabotanicals.in
+        </a>
+        <a class="email-pill" href="mailto:partnerships@aureliabotanicals.in?subject=Brand%20Collaboration">
+          🤝 <strong>Collaborations:</strong> partnerships@aureliabotanicals.in
+        </a>
+      </div>
+
+      <div class="quick-mail-composer">
+        <label for="mailSubject">Quick Email Subject</label>
+        <input type="text" id="mailSubject" placeholder="e.g. Skincare routine recommendation">
+        <label for="mailBody">Message</label>
+        <textarea id="mailBody" rows="3" placeholder="Write your message here..."></textarea>
+        <button type="button" class="btn-primary full-width" onclick="launchEmailClient()">Open in Email App ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL (Supports ₹1+ Payment) -->
+<div id="checkoutModal" class="modal-backdrop" style="display:none;">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeCheckout()">✕</button>
+    <span class="pill-tag">SECURE CHECKOUT</span>
+    <h3 id="modalProduct">Product Name</h3>
+    <p class="modal-customer">Logged in as: <strong>{{ user_email }}</strong></p>
+
+    <div class="modal-amount-row">
+      <label for="modalAmountInput">Payable Amount (₹1 minimum)</label>
+      <input type="number" id="modalAmountInput" min="1" step="1" value="1">
+    </div>
+
+    <div class="payment-methods">
+      <label class="pay-option">
+        <input type="radio" name="payMethod" value="UPI (GPay / PhonePe / Paytm)" checked>
+        <span>📱 UPI Instant Pay (GPay / PhonePe / Paytm)</span>
+      </label>
+      <label class="pay-option">
+        <input type="radio" name="payMethod" value="Debit / Credit Card">
+        <span>💳 Debit / Credit Card</span>
+      </label>
+      <label class="pay-option">
+        <input type="radio" name="payMethod" value="NetBanking">
+        <span>🏦 NetBanking</span>
+      </label>
+    </div>
+
+    <button id="confirmPayBtn" class="btn-primary full-width" onclick="processPayment()">Pay ₹1.00 Now</button>
+    <p id="payStatusMsg" class="pay-status"></p>
+  </div>
+</div>
+
+{% if razorpay_enabled %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+
+<script>
+// Foreground Tab Navigation
+function activateTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+  });
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});
+
+// Navigational Email Helper
+function launchEmailClient() {
+  const subject = encodeURIComponent(document.getElementById('mailSubject').value || 'Inquiry from Aurelia Store');
+  const body = encodeURIComponent(document.getElementById('mailBody').value || 'Hello Aurelia Botanicals Team,');
+  window.location.href = `mailto:care@aureliabotanicals.in?subject=${subject}&body=${body}`;
+}
+
+// Checkout & Payment Flow (>= ₹1)
+let currentProduct = '';
+const amountInput = document.getElementById('modalAmountInput');
+const confirmPayBtn = document.getElementById('confirmPayBtn');
+
+amountInput.addEventListener('input', () => {
+  const val = Math.max(1, parseFloat(amountInput.value) || 1);
+  confirmPayBtn.textContent = `Pay ₹${val.toFixed(2)} Now`;
+});
+
+function openCheckout(productName, price) {
+  currentProduct = productName;
+  const safePrice = Math.max(1, parseFloat(price) || 1);
+  document.getElementById('modalProduct').textContent = productName;
+  amountInput.value = safePrice;
+  confirmPayBtn.textContent = `Pay ₹${safePrice.toFixed(2)} Now`;
+  document.getElementById('payStatusMsg').textContent = '';
+  document.getElementById('checkoutModal').style.display = 'flex';
+}
+
+function triggerCustomPay() {
+  const name = document.getElementById('customItem').value || 'Custom Beauty Order';
+  const amt = parseFloat(document.getElementById('customAmount').value);
+  if (isNaN(amt) || amt < 1) {
+    alert('Please enter an amount of at least ₹1.');
+    return;
+  }
+  openCheckout(name, amt);
+}
+
+function closeCheckout() {
+  document.getElementById('checkoutModal').style.display = 'none';
+}
+
+async function processPayment() {
+  const amount = parseFloat(amountInput.value);
+  if (isNaN(amount) || amount < 1) {
+    alert('Minimum payment amount is ₹1.00');
+    return;
+  }
+  const method = document.querySelector('input[name="payMethod"]:checked').value;
+  const statusEl = document.getElementById('payStatusMsg');
+  confirmPayBtn.disabled = true;
+  statusEl.textContent = 'Initializing secure payment...';
+
+  try {
+    const createRes = await fetch('/api/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_name: currentProduct, amount: amount })
+    });
+    const orderData = await createRes.json();
+    if (!createRes.ok) {
+      throw new Error(orderData.error || 'Could not initiate order');
+    }
+
+    if (orderData.gateway === 'razorpay' && window.Razorpay) {
+      const options = {
+        key: orderData.key_id,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: 'Aurelia Botanicals',
+        description: currentProduct,
+        order_id: orderData.order_id,
+        handler: async function (response) {
+          await finalizeOrder(currentProduct, amount, 'Razorpay Live', response.razorpay_payment_id);
+        }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+      confirmPayBtn.disabled = false;
+    } else {
+      // Instant Checkout Confirmation
+      await finalizeOrder(currentProduct, amount, method, orderData.order_id);
+    }
+  } catch (err) {
+    statusEl.textContent = 'Error: ' + err.message;
+    confirmPayBtn.disabled = false;
+  }
+}
+
+async function finalizeOrder(productName, amount, mode, paymentRef) {
+  const statusEl = document.getElementById('payStatusMsg');
+  const verifyRes = await fetch('/api/verify-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      product_name: productName,
+      amount: amount,
+      mode: mode,
+      payment_ref: paymentRef
+    })
+  });
+  const result = await verifyRes.json();
+  if (result.success) {
+    statusEl.style.color = '#15803d';
+    statusEl.textContent = '✓ ' + result.message;
+    setTimeout(() => {
+      window.location.reload();
+    }, 1100);
+  } else {
+    statusEl.style.color = '#b91c1c';
+    statusEl.textContent = result.message;
+    confirmPayBtn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

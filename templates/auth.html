@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Sign Up or Log In | Aurelia Botanicals{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="auth-showcase">
+    <span class="pill-tag">CLEAN LUXURY COSMETICS</span>
+    <h1>Glow Naturally.<br>Start with a ₹1 Trial.</h1>
+    <p>Create your free member account to unlock our botanical skincare &amp; makeup collection, exclusive ₹1 launch minis, and instant checkout.</p>
+    <div class="showcase-cards">
+      <div class="mini-card">
+        <img src="{{ url_for('static', filename='images/serum.svg') }}" alt="24K Glow Serum">
+        <span>24K Glow Serum • ₹1</span>
+      </div>
+      <div class="mini-card">
+        <img src="{{ url_for('static', filename='images/velvet_tint.svg') }}" alt="Velvet Lip Tint">
+        <span>Velvet Lip Tint • ₹5</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-switch">
+      <button type="button" id="btnShowSignup" class="switch-btn {% if mode != 'login' %}active{% endif %}" onclick="switchAuth('signup')">Sign Up</button>
+      <button type="button" id="btnShowLogin" class="switch-btn {% if mode == 'login' %}active{% endif %}" onclick="switchAuth('login')">Log In</button>
+    </div>
+
+    <!-- SIGN UP FORM -->
+    <form id="signupForm" method="POST" action="{{ url_for('auth') }}" style="display: {% if mode != 'login' %}block{% else %}none{% endif %};">
+      <input type="hidden" name="action" value="signup">
+      <h2>Create Your Account</h2>
+      <p class="subtext">New member? Sign up below—your details are automatically saved to our Excel registry.</p>
+
+      <label>Full Name</label>
+      <input type="text" name="name" placeholder="e.g. Ananya Sharma" required>
+
+      <label>Email Address</label>
+      <input type="email" name="email" placeholder="ananya@example.com" required>
+
+      <label>Phone Number</label>
+      <input type="tel" name="phone" placeholder="+91 98765 43210" required>
+
+      <label>Create Password</label>
+      <input type="password" name="password" placeholder="Minimum 6 characters" minlength="4" required>
+
+      <button type="submit" class="btn-primary full-width">Sign Up &amp; Enter Store →</button>
+      <p class="switch-hint">Already registered? <a href="#" onclick="switchAuth('login'); return false;">Log in here</a></p>
+    </form>
+
+    <!-- LOG IN FORM -->
+    <form id="loginForm" method="POST" action="{{ url_for('auth') }}" style="display: {% if mode == 'login' %}block{% else %}none{% endif %};">
+      <input type="hidden" name="action" value="login">
+      <h2>Welcome Back</h2>
+      <p class="subtext">Log in with your registered email, or switch to Sign Up if you are new.</p>
+
+      <label>Email Address</label>
+      <input type="email" name="email" placeholder="ananya@example.com" required>
+
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Enter your password" required>
+
+      <button type="submit" class="btn-primary full-width">Log In →</button>
+      <p class="switch-hint">Don't have an account yet? <a href="#" onclick="switchAuth('signup'); return false;"><strong>Sign Up Now</strong></a></p>
+    </form>
+  </div>
+</section>
+
+<script>
+function switchAuth(target) {
+  const signupForm = document.getElementById('signupForm');
+  const loginForm = document.getElementById('loginForm');
+  const btnSignup = document.getElementById('btnShowSignup');
+  const btnLogin = document.getElementById('btnShowLogin');
+  if (target === 'signup') {
+    signupForm.style.display = 'block';
+    loginForm.style.display = 'none';
+    btnSignup.classList.add('active');
+    btnLogin.classList.remove('active');
+  } else {
+    signupForm.style.display = 'none';
+    loginForm.style.display = 'block';
+    btnLogin.classList.add('active');
+    btnSignup.classList.remove('active');
+  }
+}
+</script>
+{% endblock %}
